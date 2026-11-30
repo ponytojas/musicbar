@@ -34,7 +34,7 @@ final class WelcomeWindowController: NSObject, NSWindowDelegate {
                 onDone: { [weak self] in self?.window?.close() }
             )
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = NSLocalizedString("Welcome to MusicBar", comment: "")
+            window.title = AppIdentity.localized("Welcome to %1$@")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.delegate = self
@@ -59,7 +59,7 @@ struct WelcomeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("MusicBar lives in your menu bar")
+                Text(verbatim: AppIdentity.localized("%1$@ lives in your menu bar"))
                     .font(.title2.weight(.semibold))
                 Text("It shows what Apple Music or Spotify is playing. Here is what the item does:")
                     .foregroundStyle(.secondary)

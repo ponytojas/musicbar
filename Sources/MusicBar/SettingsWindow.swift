@@ -140,14 +140,18 @@ private struct PaneIcon: View {
 
 /// Small grey explanation under a section.
 private struct Footnote: View {
-    let text: LocalizedStringKey
+    let text: Text
 
     init(_ text: LocalizedStringKey) {
-        self.text = text
+        self.text = Text(text)
+    }
+
+    init(verbatim text: String) {
+        self.text = Text(verbatim: text)
     }
 
     var body: some View {
-        Text(text)
+        text
             .font(.footnote)
             .foregroundStyle(.secondary)
     }
@@ -177,7 +181,7 @@ struct GeneralSettings: View {
             } footer: {
                 if loginItemStatus == .requiresApproval {
                     HStack {
-                        Footnote("Approve MusicBar in Login Items to finish.")
+                        Footnote(verbatim: AppIdentity.localized("Approve %1$@ in Login Items to finish."))
                         Spacer()
                         Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
                             .controlSize(.small)
@@ -203,7 +207,7 @@ struct GeneralSettings: View {
             } footer: {
                 if notificationsDenied {
                     HStack {
-                        Footnote("Notifications are turned off for MusicBar in System Settings.")
+                        Footnote(verbatim: AppIdentity.localized("Notifications are turned off for %1$@ in System Settings."))
                         Spacer()
                         Button("Open Notification Settings") { TrackNotifier.openSystemSettings() }
                             .controlSize(.small)
@@ -211,6 +215,7 @@ struct GeneralSettings: View {
                 }
             }
 
+            #if !APP_STORE
             Section {
                 Toggle("Check for updates automatically", isOn: $settings.checkForUpdatesAutomatically)
                 LabeledContent("Version") {
@@ -221,9 +226,19 @@ struct GeneralSettings: View {
             } footer: {
                 Footnote("Asks GitHub for the latest release once a day. You can also check from the menu.")
             }
+            #else
+            Section {
+                LabeledContent("Version") {
+                    Text(verbatim: UpdateChecker.currentVersion)
+                }
+            }
+            #endif
 
             Section {
                 Toggle("Look up missing artwork online", isOn: $settings.lookUpArtworkOnline)
+                #if APP_STORE
+                Link("Privacy Policy", destination: URL(string: "https://github.com/ponytojas/musicbar/blob/main/PRIVACY.md")!)
+                #endif
             } header: {
                 Text("Privacy")
             } footer: {
@@ -326,7 +341,7 @@ struct MenuBarSettings: View {
                 Text("Show")
             } footer: {
                 if settings.hideWhenNoPlayer {
-                    Footnote("While it's hidden, open MusicBar again from Finder or Spotlight to get back to these settings.")
+                    Footnote(verbatim: AppIdentity.localized("While it's hidden, open %1$@ again from Finder or Spotlight to get back to these settings."))
                 }
             }
 
@@ -398,11 +413,11 @@ struct MenuBarSettings: View {
 struct EqualizerSettings: View {
     @ObservedObject var settings: AppSettings
 
-    private var styleNote: LocalizedStringKey {
+    private var styleNote: String {
         switch settings.equalizerStyle {
-        case .spectrum: "Bass on the left, treble on the right, from the player's own audio."
-        case .levels: "How loud the player's audio is, moment to moment."
-        case .simulated: "Decorative movement. MusicBar doesn't listen to any audio, so macOS asks for no recording permission."
+        case .spectrum: NSLocalizedString("Bass on the left, treble on the right, from the player's own audio.", comment: "")
+        case .levels: NSLocalizedString("How loud the player's audio is, moment to moment.", comment: "")
+        case .simulated: AppIdentity.localized("Decorative movement. %1$@ doesn't listen to any audio, so macOS asks for no recording permission.")
         }
     }
 
@@ -428,7 +443,7 @@ struct EqualizerSettings: View {
                 }
                 .disabled(!settings.showEqualizer)
             } footer: {
-                Footnote(styleNote)
+                Footnote(verbatim: styleNote)
             }
 
             Section {

@@ -32,15 +32,17 @@ extension StatusItemController {
         menu.addItem(.separator())
         menu.addItem(sleepTimerMenuItem())
         menu.addItem(.separator())
+        #if !APP_STORE
         let updateTitle = availableUpdate.map {
             String(format: NSLocalizedString("Update Available: %@…", comment: ""), $0)
         } ?? NSLocalizedString("Check for Updates…", comment: "")
         menu.addItem(item(updateTitle, #selector(checkForUpdates)))
+        #endif
         menu.addItem(item(NSLocalizedString("Settings…", comment: ""), #selector(openSettings), key: ","))
         menu.addItem(item(NSLocalizedString("Tips…", comment: ""), #selector(showTips)))
-        menu.addItem(item(NSLocalizedString("About MusicBar", comment: ""), #selector(showAbout)))
+        menu.addItem(item(AppIdentity.localized("About %1$@"), #selector(showAbout)))
         menu.addItem(.separator())
-        menu.addItem(item(NSLocalizedString("Quit MusicBar", comment: ""), #selector(quit), key: "q"))
+        menu.addItem(item(AppIdentity.localized("Quit %1$@"), #selector(quit), key: "q"))
 
         // Assign temporarily so left clicks keep their custom behavior.
         statusItem.menu = menu
@@ -59,10 +61,7 @@ extension StatusItemController {
     private func addAttentionItems(to menu: NSMenu) {
         var added = false
         for player in PlayerApp.allCases where music.permissionDeniedPlayers.contains(player) {
-            let title = String(
-                format: NSLocalizedString("Allow MusicBar to Control %@…", comment: ""),
-                player.scriptName
-            )
+            let title = AppIdentity.localized("Allow %1$@ to Control %2$@…", player.scriptName)
             menu.addItem(item(title, #selector(openAutomationSettings)))
             added = true
         }
@@ -276,9 +275,8 @@ extension StatusItemController {
     @objc private func explainSimulatedEqualizer() {
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("The equalizer is showing simulated movement", comment: "")
-        alert.informativeText = NSLocalizedString(
-            "MusicBar couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying.",
-            comment: ""
+        alert.informativeText = AppIdentity.localized(
+            "%1$@ couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying."
         )
         alert.addButton(withTitle: NSLocalizedString("Open System Settings", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("Later", comment: ""))
@@ -289,6 +287,7 @@ extension StatusItemController {
         }
     }
 
+    #if !APP_STORE
     @objc private func checkForUpdates() {
         Task {
             let alert = NSAlert()
@@ -322,6 +321,8 @@ extension StatusItemController {
             }
         }
     }
+
+    #endif
 
     @objc func openSettings() {
         settingsWindow.show()

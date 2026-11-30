@@ -29,7 +29,7 @@ struct Diagnostics {
             ? "none"
             : unavailableShortcuts.map(\.rawValue).joined(separator: ", ")
         return """
-        MusicBar \(version) (\(build))
+        \(AppIdentity.displayName) \(version) (\(build))
         macOS \(system), \(architecture), language \(language)
         Players installed: \(names(installedPlayers))
         Players running: \(names(runningPlayers))

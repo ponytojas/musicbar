@@ -3,14 +3,18 @@ import Foundation
 /// Looks for a newer release on GitHub. It only reads the latest release's
 /// tag; installing is left to the user, who is sent to the release page.
 enum UpdateChecker {
+    #if !APP_STORE
     static let releasePage = URL(string: "https://github.com/ponytojas/musicbar/releases/latest")!
     private static let latestRelease = URL(string: "https://api.github.com/repos/ponytojas/musicbar/releases/latest")!
     private static let lastCheckKey = "lastUpdateCheck"
+
+    #endif
 
     static var currentVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
+    #if !APP_STORE
     /// The latest released version when it's newer than this build, nil
     /// when up to date. Throws when the answer couldn't be fetched.
     static func availableUpdate() async throws -> String? {
@@ -51,4 +55,5 @@ enum UpdateChecker {
     private static func components(_ version: String) -> [Int] {
         normalized(version).split(separator: ".").map { Int($0.prefix(while: \.isNumber)) ?? 0 }
     }
+    #endif
 }

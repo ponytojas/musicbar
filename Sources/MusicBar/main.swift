@@ -30,13 +30,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appMenu = NSMenu()
         appMenu.addItem(
-            withTitle: NSLocalizedString("About MusicBar", comment: ""),
+            withTitle: AppIdentity.localized("About %1$@"),
             action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: ""
         )
         appMenu.addItem(.separator())
         appMenu.addItem(
-            withTitle: NSLocalizedString("Quit MusicBar", comment: ""),
+            withTitle: AppIdentity.localized("Quit %1$@"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )

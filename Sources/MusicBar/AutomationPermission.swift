@@ -59,10 +59,9 @@ enum AutomationPermission {
     @MainActor
     private static func showExplainer() {
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("MusicBar needs your permission", comment: "")
-        alert.informativeText = NSLocalizedString(
-            "MusicBar controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this.",
-            comment: ""
+        alert.messageText = AppIdentity.localized("%1$@ needs your permission")
+        alert.informativeText = AppIdentity.localized(
+            "%1$@ controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this."
         )
         alert.addButton(withTitle: NSLocalizedString("Continue", comment: ""))
         NSApp.activate()
@@ -73,9 +72,8 @@ enum AutomationPermission {
     private static func showDeniedAlert() {
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("Automation permission denied", comment: "")
-        alert.informativeText = NSLocalizedString(
-            "Without it MusicBar cannot read or control playback. Enable MusicBar under Automation in System Settings.",
-            comment: ""
+        alert.informativeText = AppIdentity.localized(
+            "Without it %1$@ cannot read or control playback. Enable %1$@ under Automation in System Settings."
         )
         alert.addButton(withTitle: NSLocalizedString("Open System Settings", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("Later", comment: ""))

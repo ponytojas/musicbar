@@ -16,8 +16,27 @@ jobs:
         with:
           # build.sh reads the version from the latest tag.
           fetch-depth: 0
+          persist-credentials: false
       - run: swift build
       - run: swift test
       # The app bundle is assembled by hand, so make sure that still works.
       - run: ./build.sh
       - run: codesign --verify --strict build/MusicBar.app
+
+  app-store-archive:
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Archive without signing
+        run: |
+          xcodebuild -version
+          xcodebuild archive -project MusicBar.xcodeproj -scheme MusicBar \
+            -configuration Release -archivePath "$RUNNER_TEMP/MusicBar.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO ARCHS="arm64 x86_64" \
+            MARKETING_VERSION=1.2.3 CURRENT_PROJECT_VERSION=123
+      - name: Verify archive
+        run: scripts/verify-app-store-archive.sh "$RUNNER_TEMP/MusicBar.xcarchive" 1.2.3 123

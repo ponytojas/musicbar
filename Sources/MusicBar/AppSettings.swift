@@ -108,9 +108,11 @@ final class AppSettings: ObservableObject {
     @Published var keepListeningHistory: Bool = AppSettings.stored("keepListeningHistory", true) {
         didSet { Self.save(keepListeningHistory, "keepListeningHistory") }
     }
+    #if !APP_STORE
     @Published var checkForUpdatesAutomatically: Bool = AppSettings.stored("checkForUpdatesAutomatically", false) {
         didSet { Self.save(checkForUpdatesAutomatically, "checkForUpdatesAutomatically") }
     }
+    #endif
     @Published var notifyOnTrackChange: Bool = AppSettings.stored("notifyOnTrackChange", false) {
         didSet { Self.save(notifyOnTrackChange, "notifyOnTrackChange") }
     }
@@ -199,7 +201,9 @@ final class AppSettings: ObservableObject {
         collapseAfterPauseMinutes = fresh.collapseAfterPauseMinutes
         lookUpArtworkOnline = fresh.lookUpArtworkOnline
         keepListeningHistory = fresh.keepListeningHistory
+        #if !APP_STORE
         checkForUpdatesAutomatically = fresh.checkForUpdatesAutomatically
+        #endif
         notifyOnTrackChange = fresh.notifyOnTrackChange
         sleepTimerFadeOut = fresh.sleepTimerFadeOut
         showHoverCard = fresh.showHoverCard

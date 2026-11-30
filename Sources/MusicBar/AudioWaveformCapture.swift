@@ -258,7 +258,7 @@ final class AudioWaveformCapture: @unchecked Sendable {
 
         let tapDescription = CATapDescription(stereoMixdownOfProcesses: processIDs)
         tapDescription.uuid = UUID()
-        tapDescription.name = "MusicBar \(player.scriptName) waveform"
+        tapDescription.name = "\(AppIdentity.displayName) \(player.scriptName) waveform"
         tapDescription.isPrivate = true
         tapDescription.muteBehavior = .unmuted
 
@@ -269,7 +269,7 @@ final class AudioWaveformCapture: @unchecked Sendable {
         let outputDevice = try Self.defaultOutputDevice()
         let outputUID = try Self.deviceUID(outputDevice)
         let aggregateDescription: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "MusicBar Waveform",
+            kAudioAggregateDeviceNameKey: "\(AppIdentity.displayName) Waveform",
             kAudioAggregateDeviceUIDKey: "com.ponytojas.musicbar.waveform.\(UUID().uuidString)",
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceIsPrivateKey: true,

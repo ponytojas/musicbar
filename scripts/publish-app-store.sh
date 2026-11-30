@@ -1,0 +1,146 @@
+#!/bin/bash
+set -euo pipefail
+
+# Runs only on an ephemeral GitHub-hosted macOS runner. All signing material
+# is removed on exit, including when Xcode or Apple's upload service fails.
+required=(VERSION BUILD_NUMBER APPLE_TEAM_ID APPLE_CERTIFICATES_P12_BASE64
+  APPLE_CERTIFICATES_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64
+  APP_STORE_CONNECT_PRIVATE_KEY_BASE64 APP_STORE_CONNECT_KEY_ID
+  APP_STORE_CONNECT_ISSUER_ID RUNNER_TEMP)
+for name in "${required[@]}"; do
+  if [[ -z "${!name:-}" ]]; then
+    printf 'Missing required variable %s\n' "$name" >&2
+    exit 1
+  fi
+done
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,8}$ ]]
+[[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]
+[[ "$APP_STORE_CONNECT_KEY_ID" =~ ^[A-Z0-9]{10}$ ]]
+[[ "$APP_STORE_CONNECT_ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+
+umask 077
+work_dir=$(mktemp -d "$RUNNER_TEMP/musicbar-release.XXXXXX")
+keychain="$work_dir/signing.keychain-db"
+profile_path=""
+cleanup() {
+  if [[ -n "$profile_path" ]]; then
+    rm -f "$profile_path"
+  fi
+  security delete-keychain "$keychain" >/dev/null 2>&1 || true
+  rm -rf "$work_dir"
+}
+trap cleanup EXIT
+
+printf '%s' "$APPLE_CERTIFICATES_P12_BASE64" | base64 -D > "$work_dir/certificates.p12"
+printf '%s' "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 -D > "$work_dir/profile.provisionprofile"
+upload_key_base64=$APP_STORE_CONNECT_PRIVATE_KEY_BASE64
+unset APPLE_CERTIFICATES_P12_BASE64 APPLE_PROVISIONING_PROFILE_BASE64 APP_STORE_CONNECT_PRIVATE_KEY_BASE64
+security cms -D -i "$work_dir/profile.provisionprofile" -o "$work_dir/profile.plist"
+
+profile_uuid=$(python3 - "$work_dir/profile.plist" "$APPLE_TEAM_ID" <<'PY'
+import datetime
+import plistlib
+import re
+import sys
+
+with open(sys.argv[1], "rb") as file:
+    profile = plistlib.load(file)
+team = sys.argv[2]
+entitlements = profile.get("Entitlements", {})
+assert team in profile.get("TeamIdentifier", []), "Profile team does not match"
+assert entitlements.get("com.apple.application-identifier") == f"{team}.com.ponytojas.musicbar", "Profile App ID does not match"
+assert entitlements.get("com.apple.developer.team-identifier") == team, "Profile entitlement team does not match"
+assert not entitlements.get("com.apple.security.get-task-allow", False), "Profile permits debugging"
+assert "ProvisionedDevices" not in profile and not profile.get("ProvisionsAllDevices", False), "Expected an App Store distribution profile"
+now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+assert profile["ExpirationDate"] > now, "Profile has expired"
+uuid = profile["UUID"]
+assert re.fullmatch(r"[A-Fa-f0-9-]{36}", uuid), "Invalid profile UUID"
+print(uuid)
+PY
+)
+
+profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+mkdir -p "$profile_dir"
+profile_path="$profile_dir/$profile_uuid.provisionprofile"
+if [[ -e "$profile_path" ]]; then
+  printf 'The provisioning profile already exists on this runner.\n' >&2
+  profile_path=""
+  exit 1
+fi
+cp "$work_dir/profile.provisionprofile" "$profile_path"
+
+keychain_password=$(openssl rand -base64 32)
+security create-keychain -p "$keychain_password" "$keychain"
+security set-keychain-settings -lut 3600 "$keychain"
+security unlock-keychain -p "$keychain_password" "$keychain"
+security import "$work_dir/certificates.p12" -k "$keychain" \
+  -P "$APPLE_CERTIFICATES_PASSWORD" -T /usr/bin/codesign \
+  -T /usr/bin/productbuild -T /usr/bin/productsign
+unset APPLE_CERTIFICATES_PASSWORD
+rm -f "$work_dir/certificates.p12"
+security set-key-partition-list -S apple-tool:,apple:,codesign: -s \
+  -k "$keychain_password" "$keychain" >/dev/null
+security list-keychains -d user -s "$keychain"
+
+archive="$work_dir/MusicBar.xcarchive"
+xcodebuild archive -project MusicBar.xcodeproj -scheme MusicBar \
+  -configuration Release -archivePath "$archive" \
+  ARCHS="arm64 x86_64" MARKETING_VERSION="$VERSION" \
+  CURRENT_PROJECT_VERSION="$BUILD_NUMBER" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+  PROVISIONING_PROFILE_SPECIFIER="$profile_uuid"
+scripts/verify-app-store-archive.sh "$archive" "$VERSION" "$BUILD_NUMBER" --signed
+codesign -d --extract-certificates="$work_dir/signing-cert" \
+  "$archive/Products/Applications/MusicBar.app" 2>/dev/null
+python3 - "$work_dir/profile.plist" "$work_dir/signing-cert0" <<'PY'
+import plistlib
+import sys
+
+with open(sys.argv[1], "rb") as file:
+    profile = plistlib.load(file)
+with open(sys.argv[2], "rb") as file:
+    certificate = file.read()
+if certificate not in profile.get("DeveloperCertificates", []):
+    raise SystemExit("The signing certificate does not match the distribution profile")
+PY
+ditto "$archive/dSYMs" "$RUNNER_TEMP/MusicBar-dSYMs"
+
+python3 - "$work_dir/ExportOptions.plist" "$APPLE_TEAM_ID" "$profile_uuid" <<'PY'
+import plistlib
+import sys
+
+options = {
+    "method": "app-store-connect",
+    "destination": "export",
+    "signingStyle": "manual",
+    "signingCertificate": "Apple Distribution",
+    "installerSigningCertificate": "Mac Installer Distribution",
+    "teamID": sys.argv[2],
+    "provisioningProfiles": {"com.ponytojas.musicbar": sys.argv[3]},
+    "manageAppVersionAndBuildNumber": False,
+    "uploadSymbols": True,
+}
+with open(sys.argv[1], "wb") as file:
+    plistlib.dump(options, file)
+PY
+xcodebuild -exportArchive -archivePath "$archive" \
+  -exportPath "$work_dir/export" -exportOptionsPlist "$work_dir/ExportOptions.plist"
+shopt -s nullglob
+packages=("$work_dir/export/"*.pkg)
+if [[ ${#packages[@]} -ne 1 ]]; then
+  printf 'Expected one exported App Store package, found %s.\n' "${#packages[@]}" >&2
+  exit 1
+fi
+package=${packages[0]}
+pkgutil --check-signature "$package"
+
+printf 'Uploading Tiny Music Bar %s (%s), commit %s, workflow run %s.\n' \
+  "$VERSION" "$BUILD_NUMBER" "${GITHUB_SHA:-unknown}" "${GITHUB_RUN_ID:-unknown}"
+printf '%s' "$upload_key_base64" | base64 -D > "$work_dir/AuthKey.p8"
+unset upload_key_base64
+xcrun altool --upload-package "$package" --wait \
+  --api-key "$APP_STORE_CONNECT_KEY_ID" --api-issuer "$APP_STORE_CONNECT_ISSUER_ID" \
+  --p8-file-path "$work_dir/AuthKey.p8"
+printf 'Upload completed. Check App Store Connect for build processing and TestFlight availability.\n'

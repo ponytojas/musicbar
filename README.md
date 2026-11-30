@@ -82,6 +82,8 @@ Pushing a `vX.Y` tag runs the release workflow, which builds a universal app and
 
 MusicBar can look for a newer release: Check for Updates in the menu, or once a day if you turn that on in Settings. It only reads the latest release's version from GitHub and offers to open the download page; nothing is installed on its own.
 
+The Mac App Store edition, Tiny Music Bar, has its own [TestFlight workflow and setup guide](AppStore/README.md). It receives updates from the store. See the [privacy policy](PRIVACY.md) for what the app stores and which services it contacts.
+
 ## Control from other tools
 
 MusicBar answers `musicbar://` links, so Raycast, Shortcuts, a Stream Deck, or a script can drive it:
@@ -121,7 +123,7 @@ Opening MusicBar while it is already running shows its settings. That is the way
 
 ## Network use
 
-MusicBar contacts the network for four things, each of which can be avoided: Spotify covers (downloaded from Spotify's image server), the iTunes Search lookup described above (Settings → General → Privacy), Copy Song Link for an Apple Music song (the same search, only when you choose it), and update checks (off unless you turn them on or use the menu item).
+MusicBar can fetch artwork from Spotify and Apple image servers. The iTunes Search lookup for missing artwork can be turned off under Settings → General → Privacy. Copy Song Link for an Apple Music track can use the same search when you choose it. The direct download checks GitHub for updates only if enabled in Settings or requested from the menu.
 
 ## What it stores
 

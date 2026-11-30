@@ -96,8 +96,10 @@ final class StatusItemController: NSObject {
     /// The system couldn't start the audio capture (permission refused, no
     /// audio process yet…); the bars run simulated until it can.
     private(set) var captureFailed = false
+    #if !APP_STORE
     /// A newer release found by an update check.
     var availableUpdate: String?
+    #endif
     private var didPreloadPlaylists = false
     private var isRefreshing = false
     private var refreshRequested = false
@@ -137,7 +139,9 @@ final class StatusItemController: NSObject {
             welcomeWindow.showOnFirstLaunch()
             await refresh()
             hoverPopup.restorePinned(relativeTo: statusItem.button)
+            #if !APP_STORE
             checkForUpdatesIfDue()
+            #endif
         }
 
         // Fallback reconciliation in case a notification is missed. Skipped
@@ -146,7 +150,9 @@ final class StatusItemController: NSObject {
             Task { @MainActor in
                 guard let self, self.model.screenActive else { return }
                 await self.refresh()
+                #if !APP_STORE
                 self.checkForUpdatesIfDue()
+                #endif
             }
         }
         refreshTimer?.tolerance = 30
@@ -870,7 +876,7 @@ final class StatusItemController: NSObject {
     private func updateAccessibility() {
         let label: String
         if !music.permissionDeniedPlayers.isEmpty, !model.hasTrack {
-            label = NSLocalizedString("MusicBar needs permission to control the player", comment: "")
+            label = AppIdentity.localized("%1$@ needs permission to control the player")
         } else if !model.hasTrack {
             label = NSLocalizedString("No music playing", comment: "")
         } else if model.isPlaying {
@@ -881,6 +887,7 @@ final class StatusItemController: NSObject {
         statusItem.button?.setAccessibilityLabel(label)
     }
 
+    #if !APP_STORE
     // MARK: - Updates
 
     /// The automatic check: silent, at most daily, and only if enabled. A
@@ -893,4 +900,5 @@ final class StatusItemController: NSObject {
             }
         }
     }
+    #endif
 }

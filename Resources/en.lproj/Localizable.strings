@@ -1,5 +1,5 @@
 /* Settings */
-"Approve MusicBar in Login Items to finish." = "Approve MusicBar in Login Items to finish.";
+"Approve %1$@ in Login Items to finish." = "Approve %1$@ in Login Items to finish.";
 "Open Login Items" = "Open Login Items";
 "Launch at login" = "Launch at login";
 "Menu Bar" = "Menu Bar";
@@ -24,15 +24,15 @@
 "Open Music" = "Open Music";
 "Open Spotify" = "Open Spotify";
 "Settings…" = "Settings…";
-"About MusicBar" = "About MusicBar";
-"Quit MusicBar" = "Quit MusicBar";
+"About %1$@" = "About %1$@";
+"Quit %1$@" = "Quit %1$@";
 
 /* Permission flow */
-"MusicBar needs your permission" = "MusicBar needs your permission";
-"MusicBar controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this." = "MusicBar controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this.";
+"%1$@ needs your permission" = "%1$@ needs your permission";
+"%1$@ controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this." = "%1$@ controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this.";
 "Continue" = "Continue";
 "Automation permission denied" = "Automation permission denied";
-"Without it MusicBar cannot read or control playback. Enable MusicBar under Automation in System Settings." = "Without it MusicBar cannot read or control playback. Enable MusicBar under Automation in System Settings.";
+"Without it %1$@ cannot read or control playback. Enable %1$@ under Automation in System Settings." = "Without it %1$@ cannot read or control playback. Enable %1$@ under Automation in System Settings.";
 "Open System Settings" = "Open System Settings";
 "Later" = "Later";
 
@@ -57,6 +57,7 @@
 "After 15 minutes" = "After 15 minutes";
 
 /* Privacy */
+"Privacy Policy" = "Privacy Policy";
 "Privacy" = "Privacy";
 "Look up missing artwork online" = "Look up missing artwork online";
 "Sends the song title and artist to Apple's iTunes Search when Music has no cover." = "Sends the song title and artist to Apple's iTunes Search when Music has no cover.";
@@ -139,10 +140,10 @@
 "Simulated" = "Simulated";
 "Bass on the left, treble on the right, from the player's own audio." = "Bass on the left, treble on the right, from the player's own audio.";
 "How loud the player's audio is, moment to moment." = "How loud the player's audio is, moment to moment.";
-"Decorative movement. MusicBar doesn't listen to any audio, so macOS asks for no recording permission." = "Decorative movement. MusicBar doesn't listen to any audio, so macOS asks for no recording permission.";
+"Decorative movement. %1$@ doesn't listen to any audio, so macOS asks for no recording permission." = "Decorative movement. %1$@ doesn't listen to any audio, so macOS asks for no recording permission.";
 "Equalizer Is Simulated…" = "Equalizer Is Simulated…";
 "The equalizer is showing simulated movement" = "The equalizer is showing simulated movement";
-"MusicBar couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying." = "MusicBar couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying.";
+"%1$@ couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying." = "%1$@ couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying.";
 
 /* Shortcut recorder */
 "Show or hide the card" = "Show or hide the card";
@@ -155,7 +156,7 @@
 "Click a shortcut, then press the new keys with ⌃, ⌥ or ⌘. Delete clears it and Esc cancels." = "Click a shortcut, then press the new keys with ⌃, ⌥ or ⌘. Delete clears it and Esc cancels.";
 
 /* Notification settings */
-"Notifications are turned off for MusicBar in System Settings." = "Notifications are turned off for MusicBar in System Settings.";
+"Notifications are turned off for %1$@ in System Settings." = "Notifications are turned off for %1$@ in System Settings.";
 "Open Notification Settings" = "Open Notification Settings";
 
 /* Updates */
@@ -170,8 +171,8 @@
 "Couldn't check for updates" = "Couldn't check for updates";
 
 /* Context menu additions */
-"Allow MusicBar to Control %@…" = "Allow MusicBar to Control %@…";
-"MusicBar needs permission to control the player" = "MusicBar needs permission to control the player";
+"Allow %1$@ to Control %2$@…" = "Allow %1$@ to Control %2$@…";
+"%1$@ needs permission to control the player" = "%1$@ needs permission to control the player";
 "Clear Recently Played" = "Clear Recently Played";
 "Play again" = "Play again";
 "Copied title and artist" = "Copied title and artist";
@@ -199,11 +200,11 @@
 
 /* Hide without a player */
 "Hide when no player is open" = "Hide when no player is open";
-"While it's hidden, open MusicBar again from Finder or Spotlight to get back to these settings." = "While it's hidden, open MusicBar again from Finder or Spotlight to get back to these settings.";
+"While it's hidden, open %1$@ again from Finder or Spotlight to get back to these settings." = "While it's hidden, open %1$@ again from Finder or Spotlight to get back to these settings.";
 
 /* Welcome */
-"Welcome to MusicBar" = "Welcome to MusicBar";
-"MusicBar lives in your menu bar" = "MusicBar lives in your menu bar";
+"Welcome to %1$@" = "Welcome to %1$@";
+"%1$@ lives in your menu bar" = "%1$@ lives in your menu bar";
 "It shows what Apple Music or Spotify is playing. Here is what the item does:" = "It shows what Apple Music or Spotify is playing. Here is what the item does:";
 "Click to play or pause." = "Click to play or pause.";
 "Option-click for the next track, Shift-click for the previous one." = "Option-click for the next track, Shift-click for the previous one.";

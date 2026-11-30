@@ -1,5 +1,5 @@
 /* Settings */
-"Approve MusicBar in Login Items to finish." = "Aprueba MusicBar en Ítems de inicio para terminar.";
+"Approve %1$@ in Login Items to finish." = "Aprueba %1$@ en Ítems de inicio para terminar.";
 "Open Login Items" = "Abrir Ítems de inicio";
 "Launch at login" = "Abrir al iniciar sesión";
 "Menu Bar" = "Barra de menús";
@@ -24,15 +24,15 @@
 "Open Music" = "Abrir Música";
 "Open Spotify" = "Abrir Spotify";
 "Settings…" = "Ajustes…";
-"About MusicBar" = "Acerca de MusicBar";
-"Quit MusicBar" = "Salir de MusicBar";
+"About %1$@" = "Acerca de %1$@";
+"Quit %1$@" = "Salir de %1$@";
 
 /* Permission flow */
-"MusicBar needs your permission" = "MusicBar necesita tu permiso";
-"MusicBar controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this." = "MusicBar controla Música y Spotify mediante AppleScript para mostrar la pista actual y alternar la reproducción. macOS te pedirá ahora que lo permitas.";
+"%1$@ needs your permission" = "%1$@ necesita tu permiso";
+"%1$@ controls Music and Spotify with AppleScript to show the current track and toggle playback. macOS will now ask you to allow this." = "%1$@ controla Música y Spotify mediante AppleScript para mostrar la pista actual y alternar la reproducción. macOS te pedirá ahora que lo permitas.";
 "Continue" = "Continuar";
 "Automation permission denied" = "Permiso de automatización denegado";
-"Without it MusicBar cannot read or control playback. Enable MusicBar under Automation in System Settings." = "Sin él, MusicBar no puede leer ni controlar la reproducción. Activa MusicBar en Automatización, en Ajustes del Sistema.";
+"Without it %1$@ cannot read or control playback. Enable %1$@ under Automation in System Settings." = "Sin él, %1$@ no puede leer ni controlar la reproducción. Activa %1$@ en Automatización, en Ajustes del Sistema.";
 "Open System Settings" = "Abrir Ajustes del Sistema";
 "Later" = "Más tarde";
 
@@ -57,6 +57,7 @@
 "After 15 minutes" = "Tras 15 minutos";
 
 /* Privacy */
+"Privacy Policy" = "Política de privacidad";
 "Privacy" = "Privacidad";
 "Look up missing artwork online" = "Buscar carátulas que falten en internet";
 "Sends the song title and artist to Apple's iTunes Search when Music has no cover." = "Envía el título y el artista a la búsqueda de iTunes de Apple cuando Música no tiene carátula.";
@@ -139,10 +140,10 @@
 "Simulated" = "Simulado";
 "Bass on the left, treble on the right, from the player's own audio." = "Graves a la izquierda y agudos a la derecha, a partir del audio del reproductor.";
 "How loud the player's audio is, moment to moment." = "Lo fuerte que suena el audio del reproductor en cada instante.";
-"Decorative movement. MusicBar doesn't listen to any audio, so macOS asks for no recording permission." = "Movimiento decorativo. MusicBar no escucha ningún audio, así que macOS no pide permiso de grabación.";
+"Decorative movement. %1$@ doesn't listen to any audio, so macOS asks for no recording permission." = "Movimiento decorativo. %1$@ no escucha ningún audio, así que macOS no pide permiso de grabación.";
 "Equalizer Is Simulated…" = "El ecualizador es simulado…";
 "The equalizer is showing simulated movement" = "El ecualizador muestra un movimiento simulado";
-"MusicBar couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying." = "MusicBar no ha podido escuchar el audio del reproductor. Permítelo en «Solo grabación de audio del sistema», dentro de Privacidad y seguridad, o elige el estilo Simulado en Ajustes para que deje de intentarlo.";
+"%1$@ couldn't listen to the player's audio. Allow it under System Audio Recording Only in Privacy & Security, or choose the Simulated style in Settings to stop it trying." = "%1$@ no ha podido escuchar el audio del reproductor. Permítelo en «Solo grabación de audio del sistema», dentro de Privacidad y seguridad, o elige el estilo Simulado en Ajustes para que deje de intentarlo.";
 
 /* Shortcut recorder */
 "Show or hide the card" = "Mostrar u ocultar la tarjeta";
@@ -155,7 +156,7 @@
 "Click a shortcut, then press the new keys with ⌃, ⌥ or ⌘. Delete clears it and Esc cancels." = "Haz clic en un atajo y pulsa las teclas nuevas con ⌃, ⌥ o ⌘. Suprimir lo borra y Esc cancela.";
 
 /* Notification settings */
-"Notifications are turned off for MusicBar in System Settings." = "Las notificaciones de MusicBar están desactivadas en Ajustes del Sistema.";
+"Notifications are turned off for %1$@ in System Settings." = "Las notificaciones de %1$@ están desactivadas en Ajustes del Sistema.";
 "Open Notification Settings" = "Abrir ajustes de notificaciones";
 
 /* Updates */
@@ -170,8 +171,8 @@
 "Couldn't check for updates" = "No se pudo buscar actualizaciones";
 
 /* Context menu additions */
-"Allow MusicBar to Control %@…" = "Permitir que MusicBar controle %@…";
-"MusicBar needs permission to control the player" = "MusicBar necesita permiso para controlar el reproductor";
+"Allow %1$@ to Control %2$@…" = "Permitir que %1$@ controle %2$@…";
+"%1$@ needs permission to control the player" = "%1$@ necesita permiso para controlar el reproductor";
 "Clear Recently Played" = "Borrar reproducidas recientemente";
 "Play again" = "Reproducir de nuevo";
 "Copied title and artist" = "Título y artista copiados";
@@ -199,11 +200,11 @@
 
 /* Hide without a player */
 "Hide when no player is open" = "Ocultar si no hay ningún reproductor abierto";
-"While it's hidden, open MusicBar again from Finder or Spotlight to get back to these settings." = "Mientras esté oculto, vuelve a abrir MusicBar desde el Finder o Spotlight para llegar a estos ajustes.";
+"While it's hidden, open %1$@ again from Finder or Spotlight to get back to these settings." = "Mientras esté oculto, vuelve a abrir %1$@ desde el Finder o Spotlight para llegar a estos ajustes.";
 
 /* Welcome */
-"Welcome to MusicBar" = "Te damos la bienvenida a MusicBar";
-"MusicBar lives in your menu bar" = "MusicBar vive en tu barra de menús";
+"Welcome to %1$@" = "Te damos la bienvenida a %1$@";
+"%1$@ lives in your menu bar" = "%1$@ vive en tu barra de menús";
 "It shows what Apple Music or Spotify is playing. Here is what the item does:" = "Muestra lo que suena en Apple Music o Spotify. Esto es lo que hace el elemento:";
 "Click to play or pause." = "Haz clic para reproducir o pausar.";
 "Option-click for the next track, Shift-click for the previous one." = "Opción-clic para la pista siguiente, Mayúsculas-clic para la anterior.";
