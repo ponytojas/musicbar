@@ -39,6 +39,8 @@
         <true />
         <key>LSMultipleInstancesProhibited</key>
         <true />
+        <key>ITSAppUsesNonExemptEncryption</key>
+        <false />
         <key>NSAppleEventsUsageDescription</key>
         <string>Control Apple Music and Spotify to show the current track and manage playback.</string>
         <key>NSAudioCaptureUsageDescription</key>
