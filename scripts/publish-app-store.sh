@@ -34,8 +34,10 @@ trap cleanup EXIT
 
 printf '%s' "$APPLE_CERTIFICATES_P12_BASE64" | base64 -D > "$work_dir/certificates.p12"
 printf '%s' "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 -D > "$work_dir/profile.provisionprofile"
-upload_key_base64=$APP_STORE_CONNECT_PRIVATE_KEY_BASE64
+printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY_BASE64" | base64 -D > "$work_dir/AuthKey.p8"
 unset APPLE_CERTIFICATES_P12_BASE64 APPLE_PROVISIONING_PROFILE_BASE64 APP_STORE_CONNECT_PRIVATE_KEY_BASE64
+# Fail before signing if the upload credential cannot authenticate.
+scripts/check-app-store-api-key.sh "$work_dir/AuthKey.p8" com.ponytojas.musicbar
 security cms -D -i "$work_dir/profile.provisionprofile" -o "$work_dir/profile.plist"
 
 profile_certificate="$work_dir/profile-certificate.cer"
@@ -183,8 +185,6 @@ pkgutil --check-signature "$package"
 
 printf 'Uploading Tiny Music Bar %s (%s), commit %s, workflow run %s.\n' \
   "$VERSION" "$BUILD_NUMBER" "${GITHUB_SHA:-unknown}" "${GITHUB_RUN_ID:-unknown}"
-printf '%s' "$upload_key_base64" | base64 -D > "$work_dir/AuthKey.p8"
-unset upload_key_base64
 xcrun altool --upload-package "$package" --wait \
   --api-key "$APP_STORE_CONNECT_KEY_ID" --api-issuer "$APP_STORE_CONNECT_ISSUER_ID" \
   --p8-file-path "$work_dir/AuthKey.p8"
