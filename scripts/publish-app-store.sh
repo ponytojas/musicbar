@@ -131,6 +131,10 @@ if [[ ! "$installer_certificate" =~ ^[A-F0-9]{40}$ ]]; then
   exit 1
 fi
 
+# The secrets above stay private inside the 0700 work directory. Build with the
+# default umask: under 077 the signing copies the profile and CodeResources as
+# 0600, which become root-only after installation and Apple rejects (90255).
+umask 022
 archive="$work_dir/MusicBar.xcarchive"
 xcodebuild archive -project MusicBar.xcodeproj -scheme MusicBar \
   -configuration Release -archivePath "$archive" \
@@ -182,6 +186,12 @@ if [[ ${#packages[@]} -ne 1 ]]; then
 fi
 package=${packages[0]}
 pkgutil --check-signature "$package"
+pkgutil --expand-full "$package" "$work_dir/package-contents"
+unreadable=$(find "$work_dir/package-contents" -path '*/Payload*' ! -perm -o+r)
+if [[ -n "$unreadable" ]]; then
+  printf 'The package contains files that other users cannot read:\n%s\n' "$unreadable" >&2
+  exit 1
+fi
 
 printf 'Uploading Tiny Music Bar %s (%s), commit %s, workflow run %s.\n' \
   "$VERSION" "$BUILD_NUMBER" "${GITHUB_SHA:-unknown}" "${GITHUB_RUN_ID:-unknown}"
