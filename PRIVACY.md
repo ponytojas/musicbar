@@ -16,4 +16,6 @@ The app stores preferences, a list of recent tracks, listening history and cache
 
 These services receive ordinary network information, such as the requesting IP address. The app has no account, advertising, analytics, or developer-operated server for listening data. Its stored history and audio samples are not sent to the developer.
 
-For privacy questions, contact the maintainer through the [MusicBar support page](https://github.com/ponytojas/musicbar/issues/new). Reports there are public.
+## Support
+
+For help with Tiny Music Bar or privacy questions, email [Daniel Villalobos](mailto:daniel.villalobosdel@icloud.com). You can also [report an issue on GitHub](https://github.com/ponytojas/musicbar/issues/new). GitHub reports are public.
