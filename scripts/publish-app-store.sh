@@ -38,7 +38,8 @@ upload_key_base64=$APP_STORE_CONNECT_PRIVATE_KEY_BASE64
 unset APPLE_CERTIFICATES_P12_BASE64 APPLE_PROVISIONING_PROFILE_BASE64 APP_STORE_CONNECT_PRIVATE_KEY_BASE64
 security cms -D -i "$work_dir/profile.provisionprofile" -o "$work_dir/profile.plist"
 
-profile_metadata=$(python3 - "$work_dir/profile.plist" "$APPLE_TEAM_ID" <<'PY'
+profile_certificate="$work_dir/profile-certificate.cer"
+profile_metadata=$(python3 - "$work_dir/profile.plist" "$APPLE_TEAM_ID" "$profile_certificate" <<'PY'
 import datetime
 import hashlib
 import plistlib
@@ -60,6 +61,8 @@ uuid = profile["UUID"]
 assert re.fullmatch(r"[A-Fa-f0-9-]{36}", uuid), "Invalid profile UUID"
 certificates = profile.get("DeveloperCertificates", [])
 assert len(certificates) == 1, "Expected one distribution certificate in the profile"
+with open(sys.argv[3], "wb") as file:
+    file.write(certificates[0])
 print(uuid, hashlib.sha1(certificates[0]).hexdigest().upper())
 PY
 )
@@ -96,17 +99,28 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: -s \
   -k "$keychain_password" "$keychain" >/dev/null
 security list-keychains -d user -s "$keychain"
 
-if ! security find-identity -v -p codesigning "$keychain" |
-  awk -v expected="$app_certificate" '$2 == expected { found=1 } END { exit !found }'; then
-  printf 'No trusted application signing identity in the P12 matches the certificate in the provisioning profile.\n' >&2
+identities=$(security find-identity -p basic "$keychain")
+if ! awk -v expected="$app_certificate" '$2 == expected { found=1 } END { exit !found }' <<< "$identities"; then
+  if security find-certificate -a -Z "$keychain" | awk -v expected="$app_certificate" '
+    $1 == "SHA-1" && $3 == expected { found=1 } END { exit !found }
+  '; then
+    printf 'The P12 contains the profile certificate, but the runner could not pair it with a private key.\n' >&2
+  else
+    printf 'The P12 does not contain the application certificate named in the provisioning profile.\n' >&2
+  fi
   exit 1
 fi
 
-installer_certificate=$(security find-identity -v "$keychain" | awk -v team="$APPLE_TEAM_ID" '
+# Validate the profile certificate against the pinned intermediate and the
+# system trust anchors separately from the keychain's identity filtering.
+security verify-cert -L -N -p codeSign -c "$profile_certificate" -c "$intermediate"
+printf 'The P12 contains the application signing identity and its certificate chain validates.\n'
+
+installer_certificate=$(awk -v team="$APPLE_TEAM_ID" '
   /3rd Party Mac Developer Installer:|Mac Installer Distribution:/ && index($0, "(" team ")") { print $2 }
-')
+' <<< "$identities" | sort -u)
 if [[ ! "$installer_certificate" =~ ^[A-F0-9]{40}$ ]]; then
-  printf 'Expected one trusted Mac Installer Distribution identity for the publishing team in the P12.\n' >&2
+  printf 'Expected one Mac Installer Distribution identity for the publishing team in the P12.\n' >&2
   exit 1
 fi
 
