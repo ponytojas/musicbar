@@ -44,4 +44,4 @@ xcodebuild archive -project MusicBar.xcodeproj -scheme MusicBar \
 scripts/verify-app-store-archive.sh build/MusicBar-store.xcarchive 1.2.3 123
 ```
 
-The hosted jobs select Xcode 26.6 on `macos-26`. If that runner image removes the selected Xcode, update its path in both workflows and rerun the unsigned archive before uploading.
+The TestFlight workflow uses `macos-26-intel` and produces a universal archive for Intel and Apple silicon. CI validates the same archive on `macos-26`. Both workflows select Xcode 26.6. If the hosted images remove that version, update its path and rerun the unsigned archive before uploading.
