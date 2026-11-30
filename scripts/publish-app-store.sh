@@ -67,6 +67,8 @@ print(uuid, hashlib.sha1(certificates[0]).hexdigest().upper())
 PY
 )
 read -r profile_uuid app_certificate <<< "$profile_metadata"
+printf 'Provisioning profile %s expects distribution certificate SHA-1 %s.\n' \
+  "$profile_uuid" "$app_certificate"
 
 profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profile_dir"
@@ -108,6 +110,9 @@ if ! awk -v expected="$app_certificate" '$2 == expected { found=1 } END { exit !
   else
     printf 'The P12 does not contain the application certificate named in the provisioning profile.\n' >&2
   fi
+  # Certificate hashes and names are public; listing them identifies the wrong export.
+  printf 'Identities found in the P12:\n' >&2
+  grep -E '^[[:space:]]+[0-9]+\) [A-F0-9]{40} ' <<< "$identities" | sort -u >&2 || true
   exit 1
 fi
 
