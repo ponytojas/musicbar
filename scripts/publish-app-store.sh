@@ -38,8 +38,9 @@ upload_key_base64=$APP_STORE_CONNECT_PRIVATE_KEY_BASE64
 unset APPLE_CERTIFICATES_P12_BASE64 APPLE_PROVISIONING_PROFILE_BASE64 APP_STORE_CONNECT_PRIVATE_KEY_BASE64
 security cms -D -i "$work_dir/profile.provisionprofile" -o "$work_dir/profile.plist"
 
-profile_uuid=$(python3 - "$work_dir/profile.plist" "$APPLE_TEAM_ID" <<'PY'
+profile_metadata=$(python3 - "$work_dir/profile.plist" "$APPLE_TEAM_ID" <<'PY'
 import datetime
+import hashlib
 import plistlib
 import re
 import sys
@@ -57,9 +58,12 @@ now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
 assert profile["ExpirationDate"] > now, "Profile has expired"
 uuid = profile["UUID"]
 assert re.fullmatch(r"[A-Fa-f0-9-]{36}", uuid), "Invalid profile UUID"
-print(uuid)
+certificates = profile.get("DeveloperCertificates", [])
+assert len(certificates) == 1, "Expected one distribution certificate in the profile"
+print(uuid, hashlib.sha1(certificates[0]).hexdigest().upper())
 PY
 )
+read -r profile_uuid app_certificate <<< "$profile_metadata"
 
 profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profile_dir"
@@ -75,6 +79,14 @@ keychain_password=$(openssl rand -base64 32)
 security create-keychain -p "$keychain_password" "$keychain"
 security set-keychain-settings -lut 3600 "$keychain"
 security unlock-keychain -p "$keychain_password" "$keychain"
+
+# Both App Store signing identities chain through Apple WWDR G3. The temporary
+# keychain cannot rely on intermediates from the runner's login keychain.
+intermediate="$work_dir/AppleWWDRCAG3.cer"
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+  --output "$intermediate" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+printf '%s  %s\n' dcf21878c77f4198e4b4614f03d696d89c66c66008d4244e1b99161aac91601f "$intermediate" | shasum -a 256 --check
+security import "$intermediate" -k "$keychain"
 security import "$work_dir/certificates.p12" -k "$keychain" \
   -P "$APPLE_CERTIFICATES_PASSWORD" -T /usr/bin/codesign \
   -T /usr/bin/productbuild -T /usr/bin/productsign
@@ -84,12 +96,26 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: -s \
   -k "$keychain_password" "$keychain" >/dev/null
 security list-keychains -d user -s "$keychain"
 
+if ! security find-identity -v -p codesigning "$keychain" |
+  awk -v expected="$app_certificate" '$2 == expected { found=1 } END { exit !found }'; then
+  printf 'No trusted application signing identity in the P12 matches the certificate in the provisioning profile.\n' >&2
+  exit 1
+fi
+
+installer_certificate=$(security find-identity -v "$keychain" | awk -v team="$APPLE_TEAM_ID" '
+  /3rd Party Mac Developer Installer:|Mac Installer Distribution:/ && index($0, "(" team ")") { print $2 }
+')
+if [[ ! "$installer_certificate" =~ ^[A-F0-9]{40}$ ]]; then
+  printf 'Expected one trusted Mac Installer Distribution identity for the publishing team in the P12.\n' >&2
+  exit 1
+fi
+
 archive="$work_dir/MusicBar.xcarchive"
 xcodebuild archive -project MusicBar.xcodeproj -scheme MusicBar \
   -configuration Release -archivePath "$archive" \
   ARCHS="arm64 x86_64" MARKETING_VERSION="$VERSION" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$app_certificate" \
   PROVISIONING_PROFILE_SPECIFIER="$profile_uuid"
 scripts/verify-app-store-archive.sh "$archive" "$VERSION" "$BUILD_NUMBER" --signed
 codesign -d --extract-certificates="$work_dir/signing-cert" \
@@ -107,7 +133,7 @@ if certificate not in profile.get("DeveloperCertificates", []):
 PY
 ditto "$archive/dSYMs" "$RUNNER_TEMP/MusicBar-dSYMs"
 
-python3 - "$work_dir/ExportOptions.plist" "$APPLE_TEAM_ID" "$profile_uuid" <<'PY'
+python3 - "$work_dir/ExportOptions.plist" "$APPLE_TEAM_ID" "$profile_uuid" "$app_certificate" "$installer_certificate" <<'PY'
 import plistlib
 import sys
 
@@ -115,8 +141,8 @@ options = {
     "method": "app-store-connect",
     "destination": "export",
     "signingStyle": "manual",
-    "signingCertificate": "Apple Distribution",
-    "installerSigningCertificate": "Mac Installer Distribution",
+    "signingCertificate": sys.argv[4],
+    "installerSigningCertificate": sys.argv[5],
     "teamID": sys.argv[2],
     "provisioningProfiles": {"com.ponytojas.musicbar": sys.argv[3]},
     "manageAppVersionAndBuildNumber": False,
